@@ -543,7 +543,7 @@ export function inspectWorkbookInflation(buffer) {
 }
 content.get("/admin/users", publishers, async (_req, res) =>
   res.json(
-    await User.find()
+    await User.find({ guest: { $ne: true } })
       .select("-passwordHash")
       .sort({ createdAt: -1 })
       .limit(200)

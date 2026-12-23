@@ -14,7 +14,7 @@ test("student registers, starts a persisted test, reloads, and receives a provis
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await page.getByRole("link", { name: "Start your preparation" }).click();
+  await page.getByRole("link", { name: "Get started" }).click();
   await page.getByLabel("Full name").fill("Bihar Board Student");
   await page
     .getByLabel("Email address")

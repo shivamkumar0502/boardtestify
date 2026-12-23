@@ -223,6 +223,7 @@ attempts.post("/tests/:id/start", async (req, res) => {
     );
     const a = await Attempt.create({
       userId,
+      guest: req.user.guest || undefined,
       testId,
       testVersion: t.version,
       snapshot,
@@ -644,6 +645,7 @@ attempts.get(
   async (_req, res) => {
     const rows = await Attempt.find({
       status: { $ne: "ACTIVE" },
+      guest: { $ne: true },
       evaluationState: { $in: ["REVIEW", "PENDING"] },
     })
       .sort({ submittedAt: 1 })
@@ -755,6 +757,8 @@ export async function tick() {
   const a = await Attempt.findOneAndUpdate(
     {
       status: { $ne: "ACTIVE" },
+      // AI marking starts only after the guest logs in to see the result.
+      guest: { $ne: true },
       evaluationState: "PENDING",
       $or: [{ leaseUntil: null }, { leaseUntil: { $lt: new Date() } }],
     },

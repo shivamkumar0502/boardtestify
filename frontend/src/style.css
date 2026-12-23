@@ -3203,3 +3203,36 @@ pre {
 @media (max-width: 650px) {
   .site-footer { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 30px 20px; }
 }
+.follow-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 25px;
+  margin: 24px 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+}
+.follow-links small {
+  display: block;
+  margin-top: 6px;
+}
+.follow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.section.follow-section {
+  padding-top: 0;
+  padding-bottom: 30px;
+}
+.guest-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 25px;
+}
+.reset-wrap .list-icon {
+  margin-bottom: 15px;
+}

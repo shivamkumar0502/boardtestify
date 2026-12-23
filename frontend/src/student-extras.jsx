@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useLoad, useApp, Notice, Empty } from "./main";
+import { useLoad, useApp, Notice, Empty, nextPath, withNext } from "./main";
 import { api, request, setToken } from "./api";
 import { getLanguage, setLanguage, tr, useLanguage } from "@boardtestify/i18n";
 export function AnnouncementsFeed() {
@@ -76,6 +76,7 @@ export function PhoneLogin() {
   useLanguage();
   const { setUser } = useApp(),
     nav = useNavigate();
+  const next = nextPath("", window.location.search);
   const [phone, setPhone] = useState(""),
     [code, setCode] = useState(""),
     [challenge, setChallenge] = useState(""),
@@ -109,7 +110,7 @@ export function PhoneLogin() {
       });
       setToken(d.token);
       setUser(d.user);
-      nav("/app");
+      nav(next || "/app");
     } catch (e) {
       setError(e.message);
     } finally {
@@ -118,7 +119,7 @@ export function PhoneLogin() {
   }
   return (
     <div className="reset-wrap">
-      <Link to="/login">{tr("\u2190 Email sign in")}</Link>
+      <Link to={withNext("/login", next)}>{tr("\u2190 Email sign in")}</Link>
       <div className="panel">
         <h2>{tr("Sign in with your phone")}</h2>
         <p>
