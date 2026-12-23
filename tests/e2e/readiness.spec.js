@@ -5,7 +5,7 @@ test("Hindi registration and dashboard work without translating stored enum valu
   await page.goto("/");
   await page.getByRole("button", { name: "Change language" }).click();
   await page
-    .getByRole("link", { name: "अभ्यास शुरू करें", exact: true })
+    .getByRole("link", { name: "शुरू करें", exact: true })
     .click();
   await page.getByLabel("पूरा नाम").fill("बिहार विद्यार्थी");
   await page
