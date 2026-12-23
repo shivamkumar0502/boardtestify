@@ -1,5 +1,6 @@
 import { SeriesLibrary } from "./series";
 import { StudyHub } from "./study-hub";
+import { FreeTest, ResultLocked, FollowLinks } from "./guest";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -29,7 +30,7 @@ import {
   Zap,
   ArrowRight,
 } from "lucide-react";
-import { api, request, setToken } from "./api";
+import { api, request, setToken, hasToken } from "./api";
 import { Exam, Result } from "./test";
 import { Admin } from "./admin";
 import { Performance } from "./performance";
@@ -66,8 +67,11 @@ export function Empty({ title, detail }) {
   );
 }
 function App() {
-  const [user, setUser] = useState(null),
+  const [account, setUser] = useState(null),
     [ready, setReady] = useState(false);
+  // A guest can take tests, but is never treated as a signed-in student.
+  const guest = account?.guest ? account : null,
+    user = guest ? null : account;
   const lang = useLanguage();
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -78,6 +82,8 @@ function App() {
   useEffect(() => {
     api("/auth/refresh", {})
       .then((d) => {
+        // Public pages render before this resolves, so a manual login may win.
+        if (hasToken()) return;
         setToken(d.token);
         setUser(d.user);
       })
@@ -99,8 +105,15 @@ function App() {
         .catch(() => {});
     document.documentElement.lang = next;
   }
-  if (!ready)
-    return (
+  // Only signed-in pages wait for the session check; public pages show at once.
+  const guard = (page, guestPage) =>
+    user ? (
+      page
+    ) : guest && guestPage ? (
+      guestPage
+    ) : ready ? (
+      <Auth />
+    ) : (
       <div className="loading">
         <span className="logo-icon">
           {tr("B")}
@@ -114,6 +127,8 @@ function App() {
     <Context.Provider
       value={{
         user,
+        guest,
+        ready,
         setUser,
         lang,
         language,
@@ -124,12 +139,13 @@ function App() {
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Auth />} />
           <Route path="/register" element={<Auth register />} />
+          <Route path="/free-test" element={<FreeTest />} />
           <Route path="/phone-login" element={<PhoneLogin />} />
           <Route path="/reset-password" element={<Reset />} />
           <Route path="/forgot-password" element={<Reset forgot />} />
-          <Route path="/app/*" element={user ? <Shell /> : <Auth />} />
-          <Route path="/exam/:id" element={user ? <Exam /> : <Auth />} />
-          <Route path="/result/:id" element={user ? <Result /> : <Auth />} />
+          <Route path="/app/*" element={guard(<Shell />)} />
+          <Route path="/exam/:id" element={guard(<Exam />, <Exam />)} />
+          <Route path="/result/:id" element={guard(<Result />, <ResultLocked />)} />
           <Route
             path="*"
             element={
@@ -144,7 +160,7 @@ function App() {
     </Context.Provider>
   );
 }
-function Logo() {
+export function Logo() {
   useLanguage();
   return (
     <Link to="/" className="brand">
@@ -235,9 +251,9 @@ function Landing() {
             <div className="row hero-actions">
               <Link
                 className="button primary large"
-                to={user ? "/app" : "/register"}
+                to={user ? "/app/tests" : "/free-test"}
               >
-                {hi ? tr("अभ्यास शुरू करें") : tr("Start your preparation")}
+                {tr("Start a free test")}
                 {tr(" ")}
                 <ArrowUpRight size={19} />
               </Link>
@@ -247,6 +263,10 @@ function Landing() {
               </a>
             </div>
             <div className="hero-trust">
+              <span>
+                <Check size={15} />
+                {tr(" No login needed to start")}
+              </span>
               <span>
                 <Check size={15} />
                 {tr(" Hindi & English")}
@@ -395,7 +415,11 @@ function Landing() {
               ].map((p) => (
                 <Link
                   className={`path-card ${p.c}`}
-                  to={user ? "/app/tests" : "/register"}
+                  to={
+                    user
+                      ? "/app/tests"
+                      : `/free-test?class=${p.n}&stream=${p.s === "MATRIC" ? "GENERAL" : p.title.toUpperCase()}`
+                  }
                   key={p.title}
                 >
                   <div className="row between">
@@ -432,7 +456,10 @@ function Landing() {
                 "From your first practice question to your full mock test, keep your preparation in one place.",
               )}
             </p>
-            <Link className="button primary" to={user ? "/app" : "/register"}>
+            <Link
+              className="button primary"
+              to={user ? "/app/tests" : "/free-test"}
+            >
               {tr("Find your starting point ")}
               <ArrowUpRight size={16} />
             </Link>
@@ -468,6 +495,9 @@ function Landing() {
           </div>
         </section>
       </main>
+      <section className="section follow-section">
+        <FollowLinks />
+      </section>
       <footer className="site-footer">
         <div className="footer-brand">
           <Logo />
@@ -488,13 +518,23 @@ function Landing() {
     </>
   );
 }
+// Only our own result and exam pages are accepted, never an outside URL.
+export function nextPath(pathname, search) {
+  return [new URLSearchParams(search).get("next"), pathname].find((p) =>
+    /^\/(result|exam)\/[a-f0-9]{24}$/.test(p || ""),
+  );
+}
+export const withNext = (path, next) =>
+  next ? `${path}?next=${encodeURIComponent(next)}` : path;
 function Auth({ register = false }) {
   useLanguage();
-  const { setUser } = useApp();
+  const { setUser, guest } = useApp();
   const nav = useNavigate();
+  const { pathname, search } = useLocation();
+  const next = nextPath(pathname, search);
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
-    [level, setLevel] = useState("10");
+    [level, setLevel] = useState(guest?.classLevel || "10");
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
@@ -505,7 +545,7 @@ function Auth({ register = false }) {
       const r = await api(`/auth/${register ? "register" : "login"}`, d);
       setToken(r.token);
       setUser(r.user);
-      nav("/app");
+      nav(next || "/app");
     } catch (e) {
       setError(e.message);
     } finally {
@@ -547,6 +587,9 @@ function Auth({ register = false }) {
               ? tr("Create your BoardTestify account.")
               : tr("Sign in and pick up where you left off.")}
           </p>
+          {next?.startsWith("/result/") && (
+            <Notice>{tr("Your test is saved. Continue to see your result.")}</Notice>
+          )}
           <form onSubmit={submit}>
             {register && (
               <label>
@@ -585,7 +628,13 @@ function Auth({ register = false }) {
                 </label>
                 <label>
                   {tr("Stream")}
-                  <select key={level} name="stream">
+                  <select
+                    key={level}
+                    name="stream"
+                    defaultValue={
+                      guest?.classLevel === level ? guest.stream : undefined
+                    }
+                  >
                     {level === "10" ? (
                       <option value="GENERAL">{tr("General")}</option>
                     ) : (
@@ -617,12 +666,12 @@ function Auth({ register = false }) {
               ? tr("Already have an account?")
               : tr("New to BoardTestify?")}
             {tr(" ")}
-            <Link to={register ? "/login" : "/register"}>
+            <Link to={withNext(register ? "/login" : "/register", next)}>
               {register ? tr("Sign in") : tr("Create an account")}
             </Link>
           </p>
           {!register && (
-            <Link className="muted small" to="/phone-login">
+            <Link className="muted small" to={withNext("/phone-login", next)}>
               {tr("Sign in with phone OTP \u2192")}
             </Link>
           )}

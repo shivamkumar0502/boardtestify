@@ -27,6 +27,43 @@ export function accessToken(user) {
     },
   );
 }
+// Guests may only browse and take tests. Everything else, results included,
+// is denied by default so new endpoints stay private.
+const oid = "[a-f0-9]{24}";
+const guestRoutes = [
+  ["GET", /^\/api\/auth\/me$/],
+  ["PATCH", /^\/api\/auth\/me$/],
+  ["GET", /^\/api\/billing$/],
+  ["GET", new RegExp(`^/api/test-series(/board-guide|/${oid}/tests)?$`)],
+  ["POST", new RegExp(`^/api/tests/${oid}/start$`)],
+  ["GET", new RegExp(`^/api/attempts/${oid}(/image)?$`)],
+  ["PUT", new RegExp(`^/api/attempts/${oid}/answer$`)],
+  ["POST", new RegExp(`^/api/attempts/${oid}/(submit|sheets)$`)],
+  ["GET", new RegExp(`^/api/attachments/${oid}$`)],
+];
+export function guestAllowed(method, url) {
+  const path = url.split("?")[0];
+  return guestRoutes.some(([m, r]) => m === method && r.test(path));
+}
+// An exam can outlast the access token, so a signed guest token may still
+// identify which guest is logging in. It grants no other access.
+export function guestIdFrom(req) {
+  try {
+    return jwt.verify(
+      req.headers.authorization?.replace(/^Bearer /, "") || "",
+      env.JWT_SECRET,
+      {
+        algorithms: ["HS256"],
+        issuer: "boardtestify",
+        audience: "boardtestify-client",
+        ignoreExpiration: true,
+        maxAge: "7d",
+      },
+    ).sub;
+  } catch {
+    return null;
+  }
+}
 export async function auth(req, _, next) {
   try {
     if (req.user) return next();
@@ -47,6 +84,11 @@ export async function auth(req, _, next) {
       user?.active && user.authVersion === payload.v,
       401,
       "Session expired",
+    );
+    assert(
+      !user.guest || guestAllowed(req.method, req.originalUrl),
+      403,
+      "Log in or create a free account to continue",
     );
     req.user = user;
     next();
@@ -74,4 +116,5 @@ export const publicUser = (u) => ({
   phone: u.phone,
   phoneVerified: !!u.phoneVerifiedAt,
   language: u.language || "en",
+  ...(u.guest ? { guest: true } : {}),
 });

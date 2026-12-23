@@ -3,6 +3,7 @@ let token = null;
 export const setToken = (v) => {
   token = v;
 };
+export const hasToken = () => Boolean(token);
 export const api = createClient(
   import.meta.env.VITE_API_URL ||
     (import.meta.env.PROD ? "/api" : "http://localhost:4000/api"),

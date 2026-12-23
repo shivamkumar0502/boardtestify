@@ -3,12 +3,13 @@ import { sharedLimit, concurrencyGate } from "./reliability.js";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import nodemailer from "nodemailer";
-import { User, Session, Reset } from "./models.js";
+import { User, Session, Reset, Attempt, Attachment } from "./models.js";
 import { env } from "./config.js";
 import {
   accessToken,
   assert,
   auth,
+  guestIdFrom,
   hash,
   publicUser,
   randomToken,
@@ -37,6 +38,12 @@ authRouter.use(
         : "invalid",
   }),
 );
+// Generous because a whole classroom or mobile network can share one IP.
+authRouter.use(
+  "/guest",
+  sharedLimit({ name: "guest-ip", windowMs: 15 * 60 * 1000, limit: 2000 }),
+  concurrencyGate(20),
+);
 const passwordSchema = z
   .string()
   .min(10)
@@ -53,7 +60,45 @@ const credentials = z.object({
     .transform((s) => s.toLowerCase()),
   password: passwordSchema,
 });
+async function sessionUser(req) {
+  if (!req.cookies.bt_session) return null;
+  const s = await Session.findOne({
+    hash: hash(req.cookies.bt_session),
+    expiresAt: { $gt: new Date() },
+  });
+  const u = s && (await User.findById(s.userId));
+  return u?.active && s.authVersion === u.authVersion ? u : null;
+}
+// Move tests taken without login into the account the student signs in to.
+async function claimGuest(req, u) {
+  const current = await sessionUser(req);
+  const guest = current?.guest
+    ? current
+    : await User.findOne({ _id: guestIdFrom(req), guest: true, active: true });
+  if (!guest) return;
+  const from = String(guest._id),
+    to = String(u._id);
+  for (const a of await Attempt.find({ userId: from }).select("_id").lean()) {
+    try {
+      await Attempt.updateOne(
+        { _id: a._id, userId: from },
+        { $set: { userId: to }, $unset: { guest: "" } },
+      );
+    } catch (e) {
+      // The account already has this test in progress; keep that one.
+      if (e.code !== 11000) throw e;
+      continue;
+    }
+    await Attachment.updateMany(
+      { attemptId: String(a._id), ownerId: from },
+      { $set: { ownerId: to } },
+    );
+  }
+  await User.updateOne({ _id: from }, { $set: { active: false } });
+  await Session.deleteMany({ userId: guest._id });
+}
 export async function signIn(res, u) {
+  if (!u.guest) await claimGuest(res.req, u);
   const token = randomToken();
   await Session.create({
     userId: u._id,
@@ -70,6 +115,36 @@ export async function signIn(res, u) {
   });
   return { token: accessToken(u), user: publicUser(u) };
 }
+authRouter.post("/guest", async (req, res) => {
+  const d = z
+    .object({
+      language: z.enum(["hi", "en"]).default("en"),
+      classLevel: z.enum(["10", "12"]),
+      stream: z.enum(["GENERAL", "ARTS", "SCIENCE", "COMMERCE"]),
+    })
+    .parse(req.body);
+  assert(
+    (d.classLevel === "10") === (d.stream === "GENERAL"),
+    400,
+    "Select a valid class and stream",
+  );
+  let u = await sessionUser(req);
+  // Never replace a signed-in account; an existing guest just switches class.
+  if (u?.guest)
+    u = await User.findByIdAndUpdate(
+      u._id,
+      { $set: d },
+      { returnDocument: "after" },
+    );
+  if (u) return res.json({ token: accessToken(u), user: publicUser(u) });
+  u = await User.create({
+    ...d,
+    name: "Guest",
+    email: `guest-${randomToken()}@guest.invalid`,
+    guest: true,
+  });
+  res.status(201).json(await signIn(res, u));
+});
 authRouter.post("/register", async (req, res) => {
   const d = credentials
     .extend({

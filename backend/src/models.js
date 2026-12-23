@@ -31,6 +31,8 @@ export const User = make("User", {
   phone: { type: String, unique: true, sparse: true },
   phoneVerifiedAt: Date,
   language: { type: String, enum: ["hi", "en"], default: "en" },
+  // Temporary no-login student; results unlock after moving to a real account.
+  guest: { type: Boolean, default: undefined },
 });
 export const Session = make(
   "Session",
@@ -113,6 +115,7 @@ export const Attempt = make(
     answerBytes: { type: Number, default: 0 },
     uploadCounts: { type: Schema.Types.Mixed, default: {} },
     leaseToken: String,
+    guest: { type: Boolean, default: undefined },
   },
   [
     [

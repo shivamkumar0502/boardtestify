@@ -20,9 +20,11 @@ import {
   isDescriptive,
 } from "@boardtestify/domain";
 import { request, uploadFile } from "./api";
-import { Notice, Empty, useLoad } from "./main";
+import { Notice, Empty, useApp, useLoad } from "./main";
+import { FollowLinks } from "./guest";
 export function Exam() {
   useLanguage();
+  const { guest } = useApp();
   const { id } = useParams();
   const features = useLoad("/features");
   const nav = useNavigate();
@@ -386,7 +388,7 @@ export function Exam() {
   if (!a)
     return (
       <div className="reset-wrap">
-        <Link to="/app/tests">{tr("\u2190 Test library")}</Link>
+        <Link to={guest ? "/free-test" : "/app/tests"}>{tr("\u2190 Test library")}</Link>
         <Notice error>{tr(error)}</Notice>
         <p>{tr("Opening your saved attempt\u2026")}</p>
       </div>
@@ -409,7 +411,10 @@ export function Exam() {
   return (
     <div className="exam-shell">
       <header className="exam-header">
-        <Link to="/app/attempts" className="exam-brand">
+        <Link
+          to={guest ? "/free-test" : "/app/attempts"}
+          className="exam-brand"
+        >
           <span className="logo-icon">
             {tr("B")}
             <span>{tr("\u2713")}</span>
@@ -987,6 +992,7 @@ export function Result() {
             </button>
           </div>
           <Notice error>{tr(retryError)}</Notice>
+          <FollowLinks />
           <div className="result-answers">
             {tr(
               r.questions.map((q, i) => {

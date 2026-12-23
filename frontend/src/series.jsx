@@ -6,7 +6,8 @@ import { useLoad, useApp, Notice, Empty } from "./main";
 import { request } from "./api";
 export function SeriesLibrary() {
   useLanguage();
-  const { user } = useApp();
+  const { user: student, guest } = useApp();
+  const user = student || guest;
   const { data: groups, error } = useLoad("/test-series");
   const billing = useLoad("/billing");
   const guide = useLoad("/test-series/board-guide");
@@ -408,7 +409,10 @@ export function SeriesLibrary() {
                   {t.premium &&
                   !billing.data?.entitlement &&
                   !t.activeAttemptId ? (
-                    <Link className="button primary" to="/app/profile">
+                    <Link
+                      className="button primary"
+                      to={guest ? "/register" : "/app/profile"}
+                    >
                       {tr("Get study pass")}
                     </Link>
                   ) : (
