@@ -118,3 +118,7 @@ Administration → Tests now has separate **Class 12 SCIENCE**, **ARTS** and **C
 Use the same import → review → publish flow for the desired stream. The Physics mock offers 70/20/6 questions, counts the first answered 35/10/3, and has 70 theory marks with 180 minutes writing + 15 minutes reading. Practical assessment is separate. Content is original foundation practice and 2026 reference structure, requiring teacher and intended-exam-year review.
 
 Android's Tests tab now uses subject/session series with subject search, full-mock/chapter/topic categories, free/premium/mode/chapter filters, bounded cursor pagination, pattern details and start/resume/result actions. Returning from an exam refreshes attempt state. Profile class/stream changes remount the scoped library. The API still enforces class/stream/entitlement/timing; device release testing and signing remain client acceptance steps.
+
+## Class 10 MCQ practice app (`/class10/`)
+
+A static, no-login Hindi app in `frontend/public/class10`. Edit `content/class10/questions.json`, then run `node scripts/build-class10.mjs` to validate it and regenerate `frontend/public/class10/data`.

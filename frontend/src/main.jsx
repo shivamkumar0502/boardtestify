@@ -261,6 +261,11 @@ function Landing() {
                 {tr("Explore the experience ")}
                 <ArrowRight size={17} />
               </a>
+              {/* Static app: frontend/public/class10 */}
+              <a className="button ghost large" href="/class10/index.html">
+                {hi ? "कक्षा 10 अध्यायवार MCQ" : "Class 10 chapter-wise MCQs"}
+                <ArrowRight size={17} />
+              </a>
             </div>
             <div className="hero-trust">
               <span>
