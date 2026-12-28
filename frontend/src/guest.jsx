@@ -5,6 +5,7 @@ import { getLanguage, tr, useLanguage } from "@boardtestify/i18n";
 import { api, setToken } from "./api";
 import { Logo, Notice, useApp, withNext } from "./main";
 import { SeriesLibrary } from "./series";
+import { Class10Practice } from "./class10";
 
 const WHATSAPP = "https://whatsapp.com/channel/0029VbEgt002kNFozQPduL47";
 const YOUTUBE = "https://www.youtube.com/@NitianGurukul?sub_confirmation=1";
@@ -155,6 +156,7 @@ export function FreeTest() {
               </button>
             </form>
           </div>
+          {level === "10" && <Class10Practice />}
         </main>
       )}
     </>

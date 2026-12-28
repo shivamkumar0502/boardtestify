@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { tr, useLanguage } from "@boardtestify/i18n";
 import { useLoad, useApp, Notice, Empty } from "./main";
 import { request } from "./api";
+import { Class10Practice } from "./class10";
 export function SeriesLibrary() {
   useLanguage();
   const { user: student, guest } = useApp();
@@ -108,6 +109,13 @@ export function SeriesLibrary() {
     }
   }
   const group = groups?.find((g) => g.id === selected);
+  const class10 = user.classLevel === "10" && !selected;
+  // Until a Class 10 test is published, show only the ready-made practice
+  // instead of a library of empty subjects.
+  const practiceOnly =
+    class10 &&
+    !["ADMIN", "SUPER_ADMIN"].includes(user.role) &&
+    !groups?.some((g) => g.testCount);
   return (
     <>
       <div className="page-heading">
@@ -122,6 +130,7 @@ export function SeriesLibrary() {
         </h1>
         <p>{tr("Choose a subject, pick a test and start practicing.")}</p>
       </div>
+      {class10 && <Class10Practice />}
       <Notice error>{error || err}</Notice>
       {!selected && ["ADMIN", "SUPER_ADMIN"].includes(user.role) && (
         <div className="panel starter-callout">
@@ -141,7 +150,7 @@ export function SeriesLibrary() {
           </Link>
         </div>
       )}
-      {!selected && (
+      {!selected && !practiceOnly && (
         <>
           <div className="series-hero panel">
             <div>
@@ -228,7 +237,7 @@ export function SeriesLibrary() {
           )}
         </>
       )}
-      {!selected ? (
+      {practiceOnly ? null : !selected ? (
         <div className="test-grid">
           {groups
             ?.filter(
@@ -455,7 +464,7 @@ export function SeriesLibrary() {
           )}
         </>
       )}
-      {!groups?.length && !selected && groups && (
+      {!practiceOnly && !groups?.length && !selected && groups && (
         <Empty
           title="More practice is on the way"
           detail="No approved tests match this selection yet. Administrators can publish verified content."
