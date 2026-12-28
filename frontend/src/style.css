@@ -3236,3 +3236,29 @@ pre {
 .reset-wrap .list-icon {
   margin-bottom: 15px;
 }
+.class10-practice {
+  margin-block: 20px;
+}
+.class10-subjects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.class10-subjects a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 16px;
+  border: 1px solid var(--line, #8884);
+  border-radius: 12px;
+}
+.class10-subjects a:hover,
+.class10-subjects a:focus-visible {
+  border-color: #ff7a35;
+}
+.class10-subjects small {
+  display: block;
+}
