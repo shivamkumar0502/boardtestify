@@ -491,7 +491,7 @@ function Landing() {
               className="button primary"
               to={user ? "/app/tests" : "/free-test"}
             >
-              {tr("Start a free test")}
+              {tr("Find your starting point ")}
               <ArrowUpRight size={16} />
             </Link>
           </div>
