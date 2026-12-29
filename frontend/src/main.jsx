@@ -174,6 +174,35 @@ export function Logo() {
     </Link>
   );
 }
+const EXPERTS = [
+  {
+    name: "Rahul Kumar Raj",
+    percentile: "98.1",
+    facts: [
+      "JEE Advanced qualified",
+      "B.Tech CSE, NIT Sikkim",
+      "Class 10 & 12 from BSEB",
+    ],
+  },
+  {
+    name: "Shivam Kumar",
+    percentile: "97.6",
+    facts: [
+      "JEE Advanced qualified",
+      "B.Tech CSE, NIT Sikkim",
+      "Class 10 & 12 from BSEB",
+    ],
+  },
+  {
+    name: "Priyaraj Jha",
+    percentile: "97",
+    facts: [
+      "B.Tech EEE, NIT Sikkim",
+      "Class 12 from BSEB",
+      "Class 10 from CBSE",
+    ],
+  },
+];
 function Landing() {
   useLanguage();
   const { user, lang, language } = useApp();
@@ -184,8 +213,8 @@ function Landing() {
         <Logo />
         <nav>
           <a href="#paths">{hi ? tr("पाठ्यक्रम") : tr("Learning paths")}</a>
-          <a href="#experience">
-            {hi ? tr("कैसे काम करता है") : tr("The experience")}
+          <a href="#experts">
+            {tr("Our experts")}
           </a>
         </nav>
         <div className="row">
@@ -257,8 +286,8 @@ function Landing() {
                 {tr(" ")}
                 <ArrowUpRight size={19} />
               </Link>
-              <a className="button ghost large" href="#experience">
-                {tr("Explore the experience ")}
+              <a className="button ghost large" href="#experts">
+                {tr("Meet our experts")}
                 <ArrowRight size={17} />
               </a>
               {/* Static app: frontend/public/class10 */}
@@ -448,55 +477,42 @@ function Landing() {
             )}
           </p>
         </section>
-        <section id="experience" className="section experience">
-          <div>
-            <span className="eyebrow">{tr("MORE THAN A TEST SERIES")}</span>
-            <h2>
-              {tr("Don\u2019t just check answers.")}
-              <br />
-              <span className="muted">{tr("Understand your progress.")}</span>
-            </h2>
-            <p>
-              {tr(
-                "From your first practice question to your full mock test, keep your preparation in one place.",
-              )}
-            </p>
+        <section id="experts" className="section experts">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">{tr("OUR EXPERTS")}</span>
+              <h2>
+                {tr("They studied in Bihar Board.")}
+                <br />
+                <span className="muted">{tr("Then they cracked JEE Main.")}</span>
+              </h2>
+            </div>
             <Link
               className="button primary"
               to={user ? "/app/tests" : "/free-test"}
             >
-              {tr("Find your starting point ")}
+              {tr("Start a free test")}
               <ArrowUpRight size={16} />
             </Link>
           </div>
-          <div className="steps">
-            {tr(
-              [
-                [
-                  "01",
-                  "Practice with purpose",
-                  "Choose approved tests for your class, subject and chapter.",
-                ],
-                [
-                  "02",
-                  "Get the real exam feel",
-                  "Navigate sections, mark for review and stay on top of your time.",
-                ],
-                [
-                  "03",
-                  "Learn from every answer",
-                  "Review objective scores and descriptive feedback, with manual review when needed.",
-                ],
-              ].map(([n, t, d]) => (
-                <div className="step" key={n}>
-                  <span>{tr(n)}</span>
-                  <div>
-                    <h3>{tr(t)}</h3>
-                    <p>{tr(d)}</p>
-                  </div>
-                </div>
-              )),
-            )}
+          <div className="expert-grid">
+            {EXPERTS.map((e) => (
+              <article className="expert-card" key={e.name}>
+                <p className="expert-score">
+                  <strong>{e.percentile}</strong>
+                  <span>{tr("percentile in JEE Main")}</span>
+                </p>
+                <h3>{e.name}</h3>
+                <ul>
+                  {e.facts.map((f) => (
+                    <li key={f}>
+                      <Check size={15} aria-hidden="true" />
+                      {tr(f)}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
           </div>
         </section>
       </main>
@@ -512,12 +528,12 @@ function Landing() {
         <div className="footer-contact">
           <h3>{tr("Contact")}</h3>
           <a href="mailto:shivamkumartek123@gmail.com">shivamkumartek123@gmail.com</a>
-          <a href="tel:+919955950777">+91 99559 50777</a>
+          <a href="tel:+919708915535">+91 97089 15535</a>
         </div>
         <div className="footer-social">
           <h3>{tr("Connect")}</h3>
           <a href="https://www.linkedin.com/in/shivam-kumar-b8320437b/" target="_blank" rel="noreferrer">LinkedIn</a>
-          <a href="https://www.instagram.com/0xshivam7/" target="_blank" rel="noreferrer">Instagram</a>
+          <a href="https://www.instagram.com/rahulkrraj100/" target="_blank" rel="noreferrer">Instagram</a>
         </div>
       </footer>
     </>

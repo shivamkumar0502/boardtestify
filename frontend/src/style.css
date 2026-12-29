@@ -627,43 +627,6 @@ em {
 .path-card.green svg {
   color: #84b6a1;
 }
-.experience {
-  padding-top: 20px;
-  padding-bottom: 100px;
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 90px;
-}
-.experience h2 {
-  font-size: 32px;
-  margin: 18px 0;
-}
-.experience > div > p {
-  font-size: 13px;
-  max-width: 380px;
-  margin-bottom: 25px;
-}
-.step {
-  display: flex;
-  gap: 22px;
-  border-bottom: 1px solid var(--line);
-  padding: 22px 0;
-}
-.step > span {
-  font-size: 12px;
-  color: var(--accent);
-  padding-top: 4px;
-}
-.step:first-child {
-  padding-top: 0;
-}
-.step h3 {
-  font-size: 15px;
-  margin-bottom: 7px;
-}
-.step p {
-  font-size: 12px;
-}
 footer {
   padding: 30px 42px;
   border-top: 1px solid var(--line);
@@ -1790,16 +1753,6 @@ pre {
   .section {
     padding: 60px 26px;
   }
-  .experience {
-    gap: 40px;
-    grid-template-columns: 1fr;
-  }
-  .experience h2 {
-    font-size: 30px;
-  }
-  .steps {
-    max-width: 580px;
-  }
   .section-heading h2 {
     font-size: 28px;
   }
@@ -1994,16 +1947,6 @@ pre {
   }
   .path-card svg {
     width: 19px;
-  }
-  .experience h2 {
-    font-size: 27px;
-  }
-  .experience {
-    gap: 35px;
-    padding-top: 0;
-  }
-  .experience .eyebrow {
-    font-size: 9px;
   }
   footer .brand {
     width: 100%;
@@ -3261,4 +3204,21 @@ pre {
 }
 .class10-subjects small {
   display: block;
+}
+
+/* Expert section */
+.experts { padding-top: 20px; }
+.experts .section-heading { gap: 24px; }
+.expert-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.expert-card { border: 1px solid #28282c; border-radius: 10px; background: linear-gradient(155deg, #171719, #101012); padding: 26px 24px; }
+.expert-score { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 22px; color: #a1a1aa; font-size: 13px; }
+.expert-score strong { color: var(--accent); font-size: 46px; font-weight: 600; line-height: 1; letter-spacing: -2px; }
+.expert-card h3 { font-size: 20px; margin: 0 0 16px; }
+.expert-card ul { display: grid; gap: 11px; list-style: none; margin: 0; padding: 18px 0 0; border-top: 1px solid var(--line); }
+.expert-card li { display: flex; align-items: center; gap: 10px; color: #c4c4cc; font-size: 14px; }
+.expert-card li svg { flex: none; color: var(--accent); }
+@media (max-width: 800px) {
+  .experts .section-heading { flex-direction: column; align-items: flex-start; }
+  .expert-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .expert-card { padding: 22px 20px; }
 }
